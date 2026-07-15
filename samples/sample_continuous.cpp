@@ -172,7 +172,10 @@ public:
 		b3Vec3 range = { 50.0f, 50.0f, 50.0f };
 		b3Vec3 omega = RandomVec3( -range, range );
 		bodyDef.angularVelocity = omega;
-		printf( "%f, %f, %f\n", omega.x, omega.y, omega.z );
+		if ( m_context->headless == false )
+		{
+			printf( "%f, %f, %f\n", omega.x, omega.y, omega.z );
+		}
 		b3BodyId stickBodyId = b3CreateBody( m_worldId, &bodyDef );
 		b3BoxHull stickBox = b3MakeBoxHull( 2.0f, 0.1f, 0.1f );
 		shapeDef.baseMaterial.rollingResistance = 0.1f;
@@ -462,11 +465,14 @@ public:
 		}
 
 		// A non-zero seed replays a generation reported by the mesh_soak tool
-		m_seed = m_replaySeed != 0 ? m_replaySeed : (uint32_t)b3GetTicks();
+		m_seed = m_replaySeed != 0 ? m_replaySeed : ( m_context->headless ? g_randomSeed : (uint32_t)b3GetTicks() );
 
 		m_runCount += 1;
 		m_stepCount = 0;
-		printf( "run %d seed %u\n", m_runCount, m_seed );
+		if ( m_context->headless == false )
+		{
+			printf( "run %d seed %u\n", m_runCount, m_seed );
+		}
 
 		MeshDropSettings settings = m_settings;
 		if ( m_solo[0] >= 0 && m_solo[1] >= 0 )
@@ -590,8 +596,11 @@ public:
 			b3Pos massCenter = b3Body_GetWorldCenter( bodyId );
 			if ( massCenter.y < tunnelHeight )
 			{
-				printf( "index1: %d - index2: %d\n", i / MESH_DROP_GRID_COUNT, i % MESH_DROP_GRID_COUNT );
-				printf( "(%6.2f, %6.2f, %6.2f)\n", massCenter.x, massCenter.y, massCenter.z );
+				if ( m_context->headless == false )
+				{
+					printf( "index1: %d - index2: %d\n", i / MESH_DROP_GRID_COUNT, i % MESH_DROP_GRID_COUNT );
+					printf( "(%6.2f, %6.2f, %6.2f)\n", massCenter.x, massCenter.y, massCenter.z );
+				}
 				m_context->pause = true;
 				m_failure = true;
 				m_autoGenerate = false;
